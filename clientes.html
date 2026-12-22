@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimaGestão | Clientes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>ClimaGestão</h2>
+
+        <nav>
+            <a href="index.html">Visão geral</a>
+            <a href="clientes.html" class="ativo">Clientes</a>
+            <a href="ordens-servico.html">Ordens de serviço</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1>Clientes</h1>
+                <p>Gerenciamento de clientes e histórico de serviços.</p>
+            </div>
+        </header>
+
+        <section class="painel-formulario">
+            <h2>Cadastrar cliente</h2>
+
+            <form class="form-cliente">
+
+                <div class="campo">
+                    <label for="nome">Nome completo</label>
+                    <input type="text" id="nome"
+                        placeholder="Digite o nome do cliente" required>
+                </div>
+
+                <div class="campo">
+                    <label for="documento">CPF ou CNPJ</label>
+                    <input type="text" id="documento"
+                        placeholder="Digite o documento" required>
+                </div>
+
+                <div class="campo">
+                    <label for="telefone">Telefone</label>
+                    <input type="tel" id="telefone"
+                        placeholder="(00) 00000-0000" required>
+                </div>
+
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email"
+                        placeholder="cliente@email.com">
+                </div>
+
+                <div class="campo">
+                    <label for="endereco">Endereço</label>
+                    <input type="text" id="endereco"
+                        placeholder="Rua, número e bairro" required>
+                </div>
+
+                <div class="campo">
+                    <label for="tipo">Tipo de cliente</label>
+                    <select id="tipo" required>
+                        <option value="">Selecione</option>
+                        <option value="fisica">Pessoa Física</option>
+                        <option value="juridica">Pessoa Jurídica</option>
+                    </select>
+                </div>
+
+                <div class="acoes-formulario">
+                    <button type="submit" id="botao-cliente">
+                        Cadastrar cliente
+                    </button>
+
+                    <button type="button" id="cancelar-edicao-cliente"
+                        class="btn-secundario" hidden>
+                        Cancelar edição
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+        <section class="recentes">
+            <h2>Clientes cadastrados</h2>
+
+            <div class="busca-container">
+                <input type="search" id="busca-cliente"
+                    placeholder="Buscar por nome, documento ou telefone...">
+            </div>
+
+            <div id="lista-clientes" class="lista-clientes"></div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

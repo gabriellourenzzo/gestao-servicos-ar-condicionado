@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimaGestão | Visão geral</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>ClimaGestão</h2>
+
+        <nav>
+            <a href="index.html" class="ativo">Visão geral</a>
+            <a href="clientes.html">Clientes</a>
+            <a href="ordens-servico.html">Ordens de serviço</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                <h1>Visão geral</h1>
+                <p>Acompanhe os indicadores operacionais e financeiros.</p>
+            </div>
+        </header>
+
+        <section class="cards">
+
+            <div class="card">
+                <h3>Clientes cadastrados</h3>
+                <p id="total-clientes">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Total de ordens</h3>
+                <p id="total-os">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Serviços abertos</h3>
+                <p id="os-abertas">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Em andamento</h3>
+                <p id="os-andamento">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Concluídos</h3>
+                <p id="os-concluidas">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Pagamentos pendentes</h3>
+                <p id="pagamentos-pendentes">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Total a receber</h3>
+                <p id="total-a-receber">R$ 0,00</p>
+            </div>
+
+            <div class="card">
+                <h3>Total recebido</h3>
+                <p id="total-recebido">R$ 0,00</p>
+            </div>
+
+        </section>
+
+        <section class="recentes">
+            <h2>Desempenho financeiro mensal</h2>
+            <p class="texto-apoio">
+                Comparativo entre valores recebidos e pendentes, considerando a data das ordens.
+            </p>
+
+            <div id="grafico-financeiro" class="grafico-financeiro"></div>
+        </section>
+
+        <section class="recentes">
+            <h2>Ordens de serviço recentes</h2>
+
+            <div class="filtros-os">
+                <button class="filtro-ativo" onclick="filtrarOrdens('Todas')">Todas</button>
+                <button onclick="filtrarOrdens('Pendente')">Abertas</button>
+                <button onclick="filtrarOrdens('Em andamento')">Em andamento</button>
+                <button onclick="filtrarOrdens('Concluído')">Concluídas</button>
+                <button onclick="filtrarOrdens('Cancelada')">Canceladas</button>
+            </div>
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nº OS</th>
+                            <th>Cliente</th>
+                            <th>Categoria</th>
+                            <th>Data</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-os-recentes"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="recentes">
+            <h2>Histórico financeiro</h2>
+
+            <div class="filtros-financeiros">
+                <button class="filtro-financeiro-ativo"
+                    onclick="filtrarFinanceiro('Todos')">Todos</button>
+                <button onclick="filtrarFinanceiro('Pendente')">Pendentes</button>
+                <button onclick="filtrarFinanceiro('Pago')">Pagos</button>
+            </div>
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nº OS</th>
+                            <th>Cliente</th>
+                            <th>Categoria</th>
+                            <th>Valor</th>
+                            <th>Pagamento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-financeiro"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="dashboard.js"></script>
+
+</body>
+</html>
