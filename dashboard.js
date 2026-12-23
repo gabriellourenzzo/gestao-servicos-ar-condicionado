@@ -1,5 +1,11 @@
+
 const clientes = JSON.parse(localStorage.getItem("clientes")) || [];
 const ordensServico = JSON.parse(localStorage.getItem("ordensServico")) || [];
+
+// Ordens canceladas não entram nos indicadores financeiros.
+const ordensFinanceiras = ordensServico.filter(
+    ordem => ordem.status !== "Cancelada"
+);
 
 const moeda = function (valor) {
     return Number(valor || 0).toLocaleString("pt-BR", {
@@ -21,25 +27,37 @@ const escapar = function (valor) {
 };
 
 const buscarCliente = function (clienteId) {
-    return clientes.find(function (cliente) {
-        return String(cliente.id) === String(clienteId);
-    });
+    return clientes.find(cliente =>
+        String(cliente.id) === String(clienteId)
+    );
 };
 
-// Indicadores
+// Indicadores operacionais
 const totalClientes = clientes.length;
 const totalOS = ordensServico.length;
 
-const osAbertas = ordensServico.filter(o => o.status === "Pendente").length;
-const osAndamento = ordensServico.filter(o => o.status === "Em andamento").length;
-const osConcluidas = ordensServico.filter(o => o.status === "Concluído").length;
-const pagamentosPendentes = ordensServico.filter(o => o.pagamento === "Pendente").length;
+const osAbertas = ordensServico.filter(
+    o => o.status === "Pendente"
+).length;
 
-const totalAReceber = ordensServico
+const osAndamento = ordensServico.filter(
+    o => o.status === "Em andamento"
+).length;
+
+const osConcluidas = ordensServico.filter(
+    o => o.status === "Concluído"
+).length;
+
+// Indicadores financeiros
+const pagamentosPendentes = ordensFinanceiras.filter(
+    o => o.pagamento === "Pendente"
+).length;
+
+const totalAReceber = ordensFinanceiras
     .filter(o => o.pagamento === "Pendente")
     .reduce((total, o) => total + Number(o.valor || 0), 0);
 
-const totalRecebido = ordensServico
+const totalRecebido = ordensFinanceiras
     .filter(o => o.pagamento === "Pago")
     .reduce((total, o) => total + Number(o.valor || 0), 0);
 
@@ -60,10 +78,14 @@ function filtrarOrdens(statusSelecionado) {
     let filtradas = [...ordensServico];
 
     if (statusSelecionado !== "Todas") {
-        filtradas = filtradas.filter(o => o.status === statusSelecionado);
+        filtradas = filtradas.filter(
+            o => o.status === statusSelecionado
+        );
     }
 
-    filtradas.sort((a, b) => Number(b.numero || b.id) - Number(a.numero || a.id));
+    filtradas.sort(
+        (a, b) => Number(b.numero || b.id) - Number(a.numero || a.id)
+    );
 
     const recentes = filtradas.slice(0, 5);
 
@@ -124,13 +146,17 @@ function filtrarFinanceiro(statusSelecionado) {
     const lista = document.querySelector("#lista-financeiro");
     lista.innerHTML = "";
 
-    let filtradas = [...ordensServico];
+    let filtradas = [...ordensFinanceiras];
 
     if (statusSelecionado !== "Todos") {
-        filtradas = filtradas.filter(o => o.pagamento === statusSelecionado);
+        filtradas = filtradas.filter(
+            o => o.pagamento === statusSelecionado
+        );
     }
 
-    filtradas.sort((a, b) => Number(b.numero || b.id) - Number(a.numero || a.id));
+    filtradas.sort(
+        (a, b) => Number(b.numero || b.id) - Number(a.numero || a.id)
+    );
 
     if (filtradas.length === 0) {
         lista.innerHTML = `
@@ -179,27 +205,39 @@ function filtrarFinanceiro(statusSelecionado) {
 
 filtrarFinanceiro("Todos");
 
-// Alterar pagamento sem recarregar a página
+// Alterar pagamento
 function alterarPagamento(ordemId, novoStatus) {
-    const ordens = JSON.parse(localStorage.getItem("ordensServico")) || [];
+    const ordens = JSON.parse(
+        localStorage.getItem("ordensServico")
+    ) || [];
 
-    const ordem = ordens.find(o => Number(o.id) === Number(ordemId));
+    const ordem = ordens.find(
+        o => Number(o.id) === Number(ordemId)
+    );
 
     if (!ordem) {
         alert("Ordem de serviço não encontrada.");
         return;
     }
 
+    if (ordem.status === "Cancelada") {
+        alert("Não é possível alterar o pagamento de uma OS cancelada.");
+        return;
+    }
+
     ordem.pagamento = novoStatus;
 
-    localStorage.setItem("ordensServico", JSON.stringify(ordens));
+    localStorage.setItem(
+        "ordensServico",
+        JSON.stringify(ordens)
+    );
 
     alert("Situação do pagamento atualizada.");
-
     window.location.reload();
 }
 
-// Gráfico dos últimos seis meses
+// Gráfico financeiro dos últimos seis meses.
+// A referência é a data agendada da OS, não a data efetiva do pagamento.
 function gerarGraficoFinanceiro() {
     const container = document.querySelector("#grafico-financeiro");
 
@@ -207,18 +245,25 @@ function gerarGraficoFinanceiro() {
     const meses = [];
 
     for (let i = 5; i >= 0; i--) {
-        const data = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+        const data = new Date(
+            hoje.getFullYear(),
+            hoje.getMonth() - i,
+            1
+        );
 
         meses.push({
             ano: data.getFullYear(),
             mes: data.getMonth(),
-            nome: data.toLocaleDateString("pt-BR", { month: "short" }),
+            nome: data.toLocaleDateString(
+                "pt-BR",
+                { month: "short" }
+            ),
             recebido: 0,
             pendente: 0
         });
     }
 
-    ordensServico.forEach(function (ordem) {
+    ordensFinanceiras.forEach(function (ordem) {
         if (!ordem.data) return;
 
         const partes = ordem.data.split("-").map(Number);
@@ -228,7 +273,9 @@ function gerarGraficoFinanceiro() {
         const ano = partes[0];
         const mes = partes[1] - 1;
 
-        const registro = meses.find(m => m.ano === ano && m.mes === mes);
+        const registro = meses.find(
+            m => m.ano === ano && m.mes === mes
+        );
 
         if (!registro) return;
 
@@ -241,12 +288,17 @@ function gerarGraficoFinanceiro() {
 
     const maiorValor = Math.max(
         1,
-        ...meses.map(m => Math.max(m.recebido, m.pendente))
+        ...meses.map(m =>
+            Math.max(m.recebido, m.pendente)
+        )
     );
 
     container.innerHTML = meses.map(function (mes) {
-        const alturaRecebido = (mes.recebido / maiorValor) * 100;
-        const alturaPendente = (mes.pendente / maiorValor) * 100;
+        const alturaRecebido =
+            (mes.recebido / maiorValor) * 100;
+
+        const alturaPendente =
+            (mes.pendente / maiorValor) * 100;
 
         return `
             <div class="mes-grafico">
@@ -274,6 +326,7 @@ function gerarGraficoFinanceiro() {
                 <span class="legenda-cor barra-recebido"></span>
                 Recebido
             </div>
+
             <div class="legenda-item">
                 <span class="legenda-cor barra-pendente"></span>
                 Pendente
